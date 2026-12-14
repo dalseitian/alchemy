@@ -1,14 +1,12 @@
-package rl_tests.lineTest.impl.alg;
+package com.dalseitian.backtest.reinforcement_learning.policy;
 
-import com.dalseitian.backtest.reinforcement_learning.generic.RLEstimate;
-import com.dalseitian.backtest.reinforcement_learning.generic.RLPolicy;
-import rl_tests.lineTest.impl.*;
+import com.dalseitian.backtest.reinforcement_learning.generic.*;
 
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Random;
 
-public class EGreedyPolicy implements RLPolicy<LineState, LineAction> {
+public class EGreedyPolicy<State extends RLState, Action extends RLAction> implements RLPolicy<State, Action> {
     private final Random random = new SecureRandom();
     private final float epsilon;
     public EGreedyPolicy(float epsilon) {
@@ -16,14 +14,14 @@ public class EGreedyPolicy implements RLPolicy<LineState, LineAction> {
     }
 
     @Override
-    public LineAction pickAction(LineState state, List<RLEstimate<LineState, LineAction>> availableActions) {
+    public Action pickAction(State state, List<RLEstimate<State, Action>> availableActions) {
 
         if (random.nextFloat()<epsilon) {
             return availableActions.get(random.nextInt(availableActions.size())).action;
         }
 
-        RLEstimate<LineState, LineAction> bestAction = availableActions.getFirst();
-        for (RLEstimate<LineState, LineAction> action : availableActions) {
+        RLEstimate<State, Action> bestAction = availableActions.getFirst();
+        for (RLEstimate<State, Action> action : availableActions) {
             if (action.value>bestAction.value) {
                 bestAction = action;
             }
