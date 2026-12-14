@@ -2,14 +2,12 @@ package rl_tests.lineTest.impl;
 
 import com.dalseitian.backtest.reinforcement_learning.generic.RLState;
 
-public class LineState implements RLState {
-    public int position = 0;
-    private final boolean terminal;
-
-    public LineState(int pos, boolean terminal) {
-        this.position = pos;
-        this.terminal = terminal;
-    }
+/// The record that describes the state of `LineEnvironment`
+public record LineState
+        (
+    int position,
+    boolean terminal
+            ) implements RLState {
 
     @Override
     public boolean isTerminal() {

@@ -1,15 +1,22 @@
 package rl_tests.lineTest.impl;
 
+import java.security.SecureRandom;
 import java.util.List;
+import java.util.Random;
 
 import com.dalseitian.backtest.reinforcement_learning.generic.RLEnvironment;
 
-/// A test environment of which the goal is to reach to either -10, or 10, every other action has -1 reward
+/// A test environment of which the goal is to reach to the number 10.
+/// The agent can go 1 unit to the left or to the right.
+///
+/// The episode ends when the agent reaches to 10 or -10, every action has a reward of -1, except if you land on 10,
+/// you get a non-negative reward.
 public class LineEnvironment implements RLEnvironment<LineState,LineAction> {
     private int position = 0;
+    private Random random = new SecureRandom();
     @Override
     public void initializeEpisode() {
-        position = 0;
+        position = random.nextInt(-3,3);
     }
 
     @Override
@@ -38,6 +45,6 @@ public class LineEnvironment implements RLEnvironment<LineState,LineAction> {
                 break;
         }
         if (position<10) return -1;
-        return 9;
+        return 100;
     }
 }

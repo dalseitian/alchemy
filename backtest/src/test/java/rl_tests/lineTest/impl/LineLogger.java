@@ -2,6 +2,7 @@ package rl_tests.lineTest.impl;
 
 import com.dalseitian.backtest.reinforcement_learning.generic.RLLogger;
 
+/// A utility class for debugging and benchmarking purposes
 public class LineLogger implements RLLogger<LineState,LineAction> {
     private int steps = 0;
     private float reward = 0;

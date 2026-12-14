@@ -4,16 +4,17 @@ import com.dalseitian.backtest.reinforcement_learning.generic.RLAgent;
 import com.dalseitian.backtest.reinforcement_learning.generic.RLEstimator;
 import com.dalseitian.backtest.reinforcement_learning.generic.RLPolicy;
 
-public class NLAgent extends RLAgent<NLState,NLAction> {
-    public NLAgent(RLPolicy<NLState, NLAction> policy, RLEstimator<NLState, NLAction> estimator) {
+/// The agent that navigates the `NFEnvironment`
+public class NFAgent extends RLAgent<NFState, NFAction> {
+    public NFAgent(RLPolicy<NFState, NFAction> policy, RLEstimator<NFState, NFAction> estimator) {
         super(policy, estimator);
     }
 
-    public void setPolicy(RLPolicy<NLState, NLAction> policy) {
+    public void setPolicy(RLPolicy<NFState, NFAction> policy) {
         this.policy = policy;
     }
 
-    public RLEstimator<NLState, NLAction> getEstimator() {
+    public RLEstimator<NFState, NFAction> getEstimator() {
         return estimator;
     }
 }

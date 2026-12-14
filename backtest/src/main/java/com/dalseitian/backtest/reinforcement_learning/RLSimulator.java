@@ -27,6 +27,7 @@ public class RLSimulator<
         this(environment, agent, null);
     }
 
+    /// Runs the simulation until the episode reaches to a terminal state
     public void runEpisode() {
         environment.initializeEpisode();
 

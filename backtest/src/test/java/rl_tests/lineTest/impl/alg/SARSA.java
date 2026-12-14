@@ -9,6 +9,15 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
+/// SARSA is an algorithm used in reinforcement learning that updates the estimates of finite amounts of states by
+/// slowly adjusting them by `alpha`.
+///
+/// The adjustment also includes the next state and outcome of it, hence the name
+/// (State, Action, Reward, State\', Action\'). The factor of this _foreseeing_ is `epsilon`
+///
+/// Note: This is likely not an accurate implementation of SARSA, as this was only something that I wrote to see
+/// if the agent can learn, so treat this as something that is kinda like SARSA, but it uses state values instead of
+/// (state, action) pairs.
 public class SARSA implements RLEstimator<LineState, LineAction> {
     private final float alpha = .01f;
     private final float epsilon = 1f;
@@ -27,7 +36,7 @@ public class SARSA implements RLEstimator<LineState, LineAction> {
 
     private RLEstimate<LineState,LineAction> estimate(LineState state, LineAction action) {
 
-        int pos = state.position;
+        int pos = state.position();
         switch (action) {
             case Left -> pos--;
             case Right -> pos++;
@@ -47,14 +56,14 @@ public class SARSA implements RLEstimator<LineState, LineAction> {
 
     @Override
     public void learn(LineState state, LineAction action, float reward) {
-        int pos = state.position;
+        int pos = state.position();
         switch (action) {
             case Left -> pos--;
             case Right -> pos++;
         }
 
-        float q = estimate(state,action).value;
-        q = q + alpha*(reward + epsilon*estimate(new LineState(pos,false),action).value - q);
+        float q = estimate(state,action).value();
+        q = q + alpha*(reward + epsilon*estimate(new LineState(pos,false),action).value() - q);
 
         values.put(pos,q);
     }

@@ -1,21 +1,22 @@
 package rl_tests.nonlinear_state;
 
 import com.dalseitian.backtest.reinforcement_learning.generic.RLLogger;
-import rl_tests.nonlinear_state.impl.NLAction;
-import rl_tests.nonlinear_state.impl.NLAgent;
-import rl_tests.nonlinear_state.impl.NLState;
+import rl_tests.nonlinear_state.impl.NFAction;
+import rl_tests.nonlinear_state.impl.NFAgent;
+import rl_tests.nonlinear_state.impl.NFState;
 
-public class NLLogger implements RLLogger<NLState, NLAction> {
+/// Utility class for troubleshooting and benchmarking purposes
+public class NFLogger implements RLLogger<NFState, NFAction> {
     public boolean logSteps = false;
-    private final NLAgent agent;
+    private final NFAgent agent;
 
-    public NLLogger(NLAgent agent) {
+    public NFLogger(NFAgent agent) {
         this.agent = agent;
     }
 
     private float reward = 0;
     @Override
-    public void logStep(NLState state, NLAction actionTaken, float reward) {
+    public void logStep(NFState state, NFAction actionTaken, float reward) {
         this.reward += reward;
 
         if (logSteps) {

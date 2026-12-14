@@ -6,7 +6,10 @@ import com.dalseitian.backtest.reinforcement_learning.generic.RLEstimator;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NLLinearEstimator implements RLEstimator<NLState,NLAction> {
+/// This is an estimator that uses some kind of linear regression between the last 2 (state,action) pairs.
+/// The estimated line will approach towards the target line with a super steady rate, that is `alphaSlope` for the
+/// slope and `alphaBias` for the constant.
+public class NFLinearEstimator implements RLEstimator<NFState, NFAction> {
     private float slope=0, bias = 0;
 
     private final float alphaSlope = .001f;
@@ -17,16 +20,16 @@ public class NLLinearEstimator implements RLEstimator<NLState,NLAction> {
 
 
     @Override
-    public List<RLEstimate<NLState, NLAction>> estimate(NLState state, List<NLAction> availableActions) {
-        List<RLEstimate<NLState,NLAction>> estimates = new ArrayList<>();
-        for (NLAction action : availableActions) {
+    public List<RLEstimate<NFState, NFAction>> estimate(NFState state, List<NFAction> availableActions) {
+        List<RLEstimate<NFState, NFAction>> estimates = new ArrayList<>();
+        for (NFAction action : availableActions) {
             estimates.add(new RLEstimate<>(state,action,estimate(state,action)));
         }
 
         return estimates;
     }
 
-    private float estimate(NLState state, NLAction action) {
+    private float estimate(NFState state, NFAction action) {
         float offset = 0;
         switch (action) {
             case Left -> offset = -1;
@@ -36,7 +39,7 @@ public class NLLinearEstimator implements RLEstimator<NLState,NLAction> {
     }
 
     @Override
-    public void learn(NLState state, NLAction action, float reward) {
+    public void learn(NFState state, NFAction action, float reward) {
         float pos = state.position();
         switch(action) {
             case Left -> pos-=.1f;
