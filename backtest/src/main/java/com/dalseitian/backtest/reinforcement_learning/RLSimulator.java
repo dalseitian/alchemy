@@ -7,34 +7,35 @@ import java.util.List;
 
 /// A helper class for running a single episode
 public class RLSimulator<
-        Environment extends RLEnvironment,
-        Agent extends RLAgent<Environment>,
-        Logger extends RLLogger<Environment>
+        State extends RLState,
+        Action extends RLAction,
+        Agent extends RLAgent<State,Action>,
+        Logger extends RLLogger<State,Action>
         > {
 
     private final Agent agent;
-    private final Environment environment;
+    private final RLEnvironment<State,Action> environment;
     private final Logger logger;
 
-    public RLSimulator(Environment environment, Agent agent, Logger logger) {
+    public RLSimulator(RLEnvironment<State,Action> environment, Agent agent, Logger logger) {
         this.environment = environment;
         this.agent = agent;
         this.logger = logger;
     }
 
-    public RLSimulator(Environment environment, Agent agent) {
+    public RLSimulator(RLEnvironment<State,Action> environment, Agent agent) {
         this(environment, agent, null);
     }
 
-    public void RunEpisode() {
+    public void runEpisode() {
         environment.initializeEpisode();
 
-        RLState<Environment> state = environment.getState();
-        List<RLAction<Environment>> actions;
+        State state = environment.getState();
+        List<Action> actions;
         do {
             actions = environment.getActions();
 
-            RLAction<Environment> actionTaken = agent.pickAction(state, actions);
+            Action actionTaken = agent.pickAction(state, actions);
             if (!actions.contains(actionTaken))
                 throw InvalidRLActionTaken.Throw(actionTaken, actions);
 
