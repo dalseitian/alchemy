@@ -7,17 +7,17 @@ import rl_tests.lineTest.impl.alg.SARSA;
 /// policy
 public class LineTestMain {
     public static void main(String[] args) {
-        LineAgent agent = new LineAgent(new EGreedyPolicy<>(.1f),new SARSA());
+        LineAgent agent = new LineAgent(new EGreedyPolicy<>(0.1f),new SARSA());
         LineLogger logger = new LineLogger();
 
         LineSimulator sim = new LineSimulator(agent,logger);
 
-        for (int i=0;i<100;i++)
+        for (int i=0;i<40_000;i++)
             sim.runEpisode();
 
         agent.setPolicy(new EGreedyPolicy<>(0));
-        System.out.println("Test run");
-        sim.runEpisode();
-        System.out.println("Finished");
+        for (int i=0;i<60_000;i++)
+            sim.runEpisode();
+        logger.showChart();
     }
 }

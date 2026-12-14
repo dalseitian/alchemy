@@ -10,18 +10,17 @@ import java.util.LinkedList;
 import java.util.List;
 
 /// SARSA is an algorithm used in reinforcement learning that updates the estimates of finite amounts of states by
-/// slowly adjusting them by `alpha`.
-///
-/// The adjustment also includes the next state and outcome of it, hence the name
-/// (State, Action, Reward, State\', Action\'). The factor of this _foreseeing_ is `epsilon`
+/// slowly adjusting them by `alpha`. The name comes from (State, Action, Reward, State\', Action\'), which means
+/// SARSA updates the estimates without waiting for the end of the episode, unlike the Monte Carlos.
 ///
 /// Note: This is likely not an accurate implementation of SARSA, as this was only something that I wrote to see
-/// if the agent can learn, so treat this as something that is kinda like SARSA, but it uses state values instead of
-/// (state, action) pairs.
+/// if the agent can learn, so treat this as something that is kinda like SARSA.
 public class SARSA implements RLEstimator<LineState, LineAction> {
     private final float alpha = .01f;
-    private final float epsilon = 1f;
-    private final HashMap<Integer,Float> values = new HashMap<>();
+    private final float epsilon = .5f;
+
+    private final HashMap<StateActionPair,Float> values = new HashMap<>();
+
     @Override
     public List<RLEstimate<LineState, LineAction>> estimate(LineState state, List<LineAction> availableActions) {
 
@@ -35,19 +34,11 @@ public class SARSA implements RLEstimator<LineState, LineAction> {
     }
 
     private RLEstimate<LineState,LineAction> estimate(LineState state, LineAction action) {
-
-        int pos = state.position();
-        switch (action) {
-            case Left -> pos--;
-            case Right -> pos++;
-        }
-
-        float val = getValue(pos);
-
+        float val = getValue(new StateActionPair(state,action));
         return new RLEstimate<>(state, action, val);
     }
 
-    private float getValue(int key) {
+    private float getValue(StateActionPair key) {
         if (!values.containsKey(key))
             values.put(key,0f);
 
@@ -63,8 +54,11 @@ public class SARSA implements RLEstimator<LineState, LineAction> {
         }
 
         float q = estimate(state,action).value();
-        q = q + alpha*(reward + epsilon*estimate(new LineState(pos,false),action).value() - q);
+        float nextEstimate = 0;
 
-        values.put(pos,q);
+        if (!state.isTerminal()) nextEstimate = estimate(new LineState(pos,pos>=10 || pos<=-10),action).value();
+        q = q + alpha*(reward + epsilon*nextEstimate - q);
+
+        values.put(new StateActionPair(state,action),q);
     }
 }

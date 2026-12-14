@@ -12,6 +12,7 @@ import java.util.List;
 public class NFLinearEstimator implements RLEstimator<NFState, NFAction> {
     private float slope=0, bias = 0;
 
+    private int step = 1;
     private final float alphaSlope = .001f;
     private final float alphaBias = .001f;
 
@@ -49,11 +50,14 @@ public class NFLinearEstimator implements RLEstimator<NFState, NFAction> {
         float targetSlope = (reward-lastReward)/(pos-lastPos);
         if (!Float.isFinite(targetSlope)) targetSlope = slope;
 
-        slope = slope + alphaSlope * Math.min(Math.abs(pos),1) * (targetSlope - slope);
-        bias = bias + alphaBias * (reward - estimate(state,action));
+        slope = slope + alphaSlope * (1f/step) * Math.min(Math.abs(pos),1) * (targetSlope - slope);
+        bias = bias + alphaBias * (1f/step) * (reward - estimate(state,action));
 
         lastPos = pos;
         lastReward = reward;
+
+        step = (step+1) % 1000;
+        if (step==0) step = 1;
     }
 
     @Override

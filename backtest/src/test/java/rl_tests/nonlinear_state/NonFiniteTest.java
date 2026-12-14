@@ -11,17 +11,16 @@ import rl_tests.nonlinear_state.impl.*;
 public class NonFiniteTest {
     public static void main(String[] args) {
         NFEnvironment env = new NFEnvironment();
-        NFAgent agent = new NFAgent(new EGreedyPolicy<>(.1f), new NFLinearEstimator());
-        NFLogger logger = new NFLogger(agent);
+        NFAgent agent = new NFAgent(new EGreedyPolicy<>(.5f), new NFLinearEstimator());
+        NFLogger logger = new NFLogger();
         RLSimulator<NFState, NFAction, NFAgent, NFLogger> simulator = new RLSimulator<>(env,agent,logger);
 
-        for (int i=0;i<10;i++)
+        for (int i=0;i<40_000;i++)
             simulator.runEpisode();
 
-        logger.logSteps = true;
-        System.out.println("Test");
         agent.setPolicy(new EGreedyPolicy<>(0));
-        simulator.runEpisode();
-        System.out.println("Done");
+        for (int i=0;i<60_000;i++)
+            simulator.runEpisode();
+        logger.showChart();
     }
 }
