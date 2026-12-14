@@ -11,7 +11,7 @@ import rl_tests.nonlinear_state.impl.*;
 public class NonFiniteTest {
     public static void main(String[] args) {
         NFEnvironment env = new NFEnvironment();
-        NFAgent agent = new NFAgent(new EGreedyPolicy<>(.5f), new NFLinearEstimator());
+        NFAgent agent = new NFAgent(new EGreedyPolicy<>(.1f), new NFLinearEstimator());
         NFLogger logger = new NFLogger();
         RLSimulator<NFState, NFAction, NFAgent, NFLogger> simulator = new RLSimulator<>(env,agent,logger);
 

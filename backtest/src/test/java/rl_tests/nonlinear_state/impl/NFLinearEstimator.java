@@ -4,21 +4,16 @@ import com.dalseitian.backtest.reinforcement_learning.generic.RLEstimate;
 import com.dalseitian.backtest.reinforcement_learning.generic.RLEstimator;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
-/// This is an estimator that uses some kind of linear regression between the last 2 (state,action) pairs.
-/// The estimated line will approach towards the target line with a super steady rate, that is `alphaSlope` for the
-/// slope and `alphaBias` for the constant.
+/// This is an estimator that converts the continuous field into tiny increments of countable fragments and binds values
+/// with each (state fragment, action) pair, and evaluates a floating point by linearly interpolating the two closest
+/// samples.
 public class NFLinearEstimator implements RLEstimator<NFState, NFAction> {
-    private float slope=0, bias = 0;
-
-    private int step = 1;
-    private final float alphaSlope = .001f;
-    private final float alphaBias = .001f;
-
-    private float lastPos = 0;
-    private float lastReward = 0;
-
+    private final float alpha = .001f;
+    private final float resolution = .1f;
+    private final HashMap<FStateActionPair,Float> values = new HashMap<>();
 
     @Override
     public List<RLEstimate<NFState, NFAction>> estimate(NFState state, List<NFAction> availableActions) {
@@ -31,37 +26,38 @@ public class NFLinearEstimator implements RLEstimator<NFState, NFAction> {
     }
 
     private float estimate(NFState state, NFAction action) {
-        float offset = 0;
-        switch (action) {
-            case Left -> offset = -1;
-            case Right -> offset = 1;
+        float position = state.position()*resolution;
+        int floor = (int)Math.floor(position);
+        int neighbor = floor+1;
+        float t = position-floor;
+
+        return
+            getValue(new FStateActionPair(floor,action)) * (1-t) +
+            getValue(new FStateActionPair(neighbor, action)) * t;
+    }
+
+    private float getValue(FStateActionPair pair) {
+        if (!values.containsKey(pair)) {
+            values.put(pair, 0f);
         }
-        return (state.position()+offset*.1f)*slope+bias;
+        return values.get(pair);
     }
 
     @Override
     public void learn(NFState state, NFAction action, float reward) {
-        float pos = state.position();
-        switch(action) {
-            case Left -> pos-=.1f;
-            case Right -> pos+=.1f;
-        }
+        float pos = state.position()*resolution;
+        int floor = (int)Math.floor(pos);
+        int neighbor = floor+1;
 
-        float targetSlope = (reward-lastReward)/(pos-lastPos);
-        if (!Float.isFinite(targetSlope)) targetSlope = slope;
+        float t = pos-floor;
 
-        slope = slope + alphaSlope * (1f/step) * Math.min(Math.abs(pos),1) * (targetSlope - slope);
-        bias = bias + alphaBias * (1f/step) * (reward - estimate(state,action));
+        float qf = values.get(new FStateActionPair(floor,action));
+        float qn = values.get(new FStateActionPair(neighbor, action));
 
-        lastPos = pos;
-        lastReward = reward;
+        qf = qf + alpha * (1-t) * (reward - qf);
+        qn = qn + alpha * t * (reward - qn);
 
-        step = (step+1) % 1000;
-        if (step==0) step = 1;
-    }
-
-    @Override
-    public String toString() {
-        return "Estimator(slope=" + slope + ", bias=" + bias + ")";
+        values.put(new FStateActionPair(floor,action), qf);
+        values.put(new FStateActionPair(neighbor, action), qn);
     }
 }
