@@ -1,11 +1,10 @@
-package rl_tests.nonlinear_state;
+package rl_tests.nonfinite_states;
 
 import com.dalseitian.backtest.reinforcement_learning.generic.RLLogger;
 import com.github.sh0nk.matplotlib4j.Plot;
 import com.github.sh0nk.matplotlib4j.PythonExecutionException;
-import rl_tests.nonlinear_state.impl.NFAction;
-import rl_tests.nonlinear_state.impl.NFAgent;
-import rl_tests.nonlinear_state.impl.NFState;
+import rl_tests.nonfinite_states.impl.NFAction;
+import rl_tests.nonfinite_states.impl.NFState;
 
 import java.io.IOException;
 import java.util.LinkedList;

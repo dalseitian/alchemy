@@ -1,8 +1,8 @@
-package rl_tests.nonlinear_state;
+package rl_tests.nonfinite_states;
 
 import com.dalseitian.backtest.reinforcement_learning.RLSimulator;
 import com.dalseitian.backtest.reinforcement_learning.policy.EGreedyPolicy;
-import rl_tests.nonlinear_state.impl.*;
+import rl_tests.nonfinite_states.impl.*;
 
 /// A test with an environment that doesn't have finite amounts of states.
 /// Many regular RL algorithms fail with this one.

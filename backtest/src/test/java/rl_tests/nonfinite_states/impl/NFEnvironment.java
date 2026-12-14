@@ -1,4 +1,4 @@
-package rl_tests.nonlinear_state.impl;
+package rl_tests.nonfinite_states.impl;
 
 import com.dalseitian.backtest.reinforcement_learning.generic.RLEnvironment;
 
